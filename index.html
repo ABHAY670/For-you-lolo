@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Greeting Just for You</title>
+<style>
+* { box-sizing: border-box; }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        overflow: hidden;
+        color: #fff8f0;
+        font-family: Georgia, serif;
+        background: radial-gradient(ellipse at top, #30395f, #10152b 72%);
+        transition: background 1.2s ease;
+    }
+    body.cozy {
+        background: radial-gradient(ellipse at top, #74506d, #251a35 72%);
+    }
+    .couple {
+        position: fixed;
+        z-index: 0;
+        left: 50%;
+        bottom: -12px;
+        width: min(96vw, 650px);
+        height: auto;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 24px) scale(.96);
+        transition: opacity 1s ease, transform 1s ease;
+        filter: drop-shadow(0 0 28px #cba7ff66);
+    }
+    body.together .couple {
+        opacity: .62;
+        transform: translate(-50%, 0) scale(1);
+    }
+    body.celebrating .couple { opacity: .24; }
+    #fireworks {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 500ms ease;
+    }
+    body.celebrating #fireworks { opacity: 1; }
+    .card {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 620px);
+        padding: 38px 28px;
+        text-align: center;
+        border: 1px solid #ffffff30;
+        border-radius: 26px;
+        background: #fff8f012;
+        box-shadow: 0 20px 70px #0006;
+        animation: arrive 900ms cubic-bezier(.2,.8,.2,1) both;
+    }
+    h1 {
+        margin: 0;
+        color: #f5c2df;
+        font-size: clamp(2.2rem, 9vw, 3.5rem);
+    }
+    .heart {
+        margin: 12px 0;
+        color: #f08bb8;
+        font-size: 2.5rem;
+        animation: heartbeat 1.2s infinite;
+    }
+    p {
+        min-height: 145px;
+        margin: 22px 0;
+        color: #fff2f8;
+        font-size: clamp(1.05rem, 4vw, 1.35rem);
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+    button {
+        border: 0;
+        border-radius: 30px;
+        padding: 15px 28px;
+        color: #351c42;
+        background: #f5b5d7;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 180ms, background 180ms;
+    }
+    button:active { transform: scale(.95); }
+    button:hover { background: #ffd1e8; }
+    button:disabled { cursor: default; opacity: .8; }
+    .choice-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .choice-buttons button:last-child {
+        color: #fff2f8;
+        background: #594b68;
+    }
+    .choice-buttons button:last-child:hover { background: #756181; }
+    [hidden] { display: none !important; }
+    body.cozy .card {
+        border-color: #ffe2cc70;
+        box-shadow: 0 20px 70px #0006, 0 0 40px #ffc9e833;
+    }
+    .sparkle {
+        position: fixed;
+        bottom: -30px;
+        pointer-events: none;
+        animation: float-up 2.4s ease-out forwards;
+    }
+    @keyframes arrive {
+        from { opacity: 0; transform: translateY(28px) scale(.94); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes heartbeat {
+        50% { transform: scale(1.2); }
+    }
+    @keyframes float-up {
+        to { opacity: 0; transform: translateY(-100vh) rotate(35deg); }
+    }
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<svg class="couple" viewBox="0 0 560 460" role="img" aria-label="A detailed illustration of a couple holding hands beneath the stars">
+    <defs>
+        <linearGradient id="skin" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffe0cf"/>
+            <stop offset="1" stop-color="#d99a91"/>
+        </linearGradient>
+        <linearGradient id="dress" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#b58bd7"/>
+            <stop offset=".55" stop-color="#785b9d"/>
+            <stop offset="1" stop-color="#44365f"/>
+        </linearGradient>
+        <linearGradient id="coat" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#d6c7f3"/>
+            <stop offset=".5" stop-color="#8878b9"/>
+            <stop offset="1" stop-color="#514c79"/>
+        </linearGradient>
+        <linearGradient id="hair" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#573b52"/>
+            <stop offset="1" stop-color="#251f38"/>
+        </linearGradient>
+    </defs>
+    <path d="M44 434 Q280 408 516 434" fill="none" stroke="#f1d7ff" stroke-opacity=".38" stroke-width="3"/>
+    <ellipse cx="208" cy="430" rx="72" ry="12" fill="#b68ed9" opacity=".18"/>
+    <ellipse cx="356" cy="430" rx="72" ry="12" fill="#b68ed9" opacity=".18"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M165 395 Q167 353 176 326 L224 326 Q238 367 239 411 L235 431 L198 431 L194 372 L188 431 L157 431Z"
+              fill="#493956" stroke="#30283f" stroke-width="3"/>
+        <path d="M320 395 Q320 354 331 326 L382 326 Q394 369 400 411 L395 431 L363 431 L355 372 L350 431 L318 431Z"
+              fill="#3c3b5d" stroke="#2b2944" stroke-width="3"/>
+        <path d="M177 158 Q196 144 218 151 Q240 159 248 185 L267 246 Q256 276 251 330
+                 Q214 350 164 329 Q169 278 158 235 Q158 188 177 158Z"
+              fill="url(#dress)" stroke="#d7b8f1" stroke-opacity=".6" stroke-width="2"/>
+        <path d="M176 170 Q157 190 153 226 L161 284 Q164 294 175 289 L185 281 L180 240 L197 203Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M221 166 Q242 180 251 211 L267 260 Q273 276 284 287 L274 301
+                 Q257 298 247 278 L224 239 L208 204Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M183 178 Q199 190 216 181 M177 217 Q191 229 207 220 M171 277 Q198 297 248 287"
+              fill="none" stroke="#e5c4fb" stroke-opacity=".7" stroke-width="3"/>
+        <path d="M327 157 Q348 143 373 153 L393 178 L408 231 Q396 264 399 329
+                 Q356 350 311 329 Q318 273 300 237 Q304 187 327 157Z"
+              fill="url(#coat)" stroke="#e1d5ff" stroke-opacity=".7" stroke-width="2"/>
+        <path d="M329 169 Q310 184 304 216 L290 259 Q286 275 276 286 L286 301
+                 Q303 298 312 278 L335 237 L350 204Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M374 168 Q394 184 403 219 L406 277 Q404 291 393 291 L381 282 L382 238 L364 202Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M338 172 L356 199 L373 171 M324 215 Q348 228 378 216 M315 286 Q354 299 398 284"
+              fill="none" stroke="#eee5ff" stroke-opacity=".72" stroke-width="3"/>
+        <path d="M267 281 Q273 274 280 280 L287 288 Q294 279 300 285
+                 Q305 292 297 300 L285 311 Q280 315 275 310 L264 299 Q258 291 267 281Z"
+              fill="url(#skin)" stroke="#f5d6d2" stroke-width="2"/>
+        <path d="M269 291 Q280 298 294 291 M278 298 L279 308 M285 298 L287 306"
+              fill="none" stroke="#b77e83" stroke-width="1.5"/>
+        <path d="M174 122 Q171 94 185 76 Q199 58 222 69 Q242 79 238 108
+                 L233 133 Q228 151 210 154 Q188 151 180 136Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M174 116 Q162 91 178 65 Q192 45 222 54 Q246 62 248 91
+                 Q231 83 221 72 Q210 91 190 95 L186 132 Q178 131 174 116Z"
+              fill="url(#hair)" stroke="#a47c9a" stroke-width="2"/>
+        <path d="M178 108 Q170 145 185 160 M189 65 Q194 86 184 103 M229 69 Q239 93 231 112"
+              fill="none" stroke="#c49ab9" stroke-opacity=".55" stroke-width="3"/>
+        <path d="M322 123 Q319 93 335 74 Q350 59 374 69 Q393 79 391 108
+                 L386 132 Q381 150 361 154 Q340 151 329 137Z"
+              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
+        <path d="M320 106 Q314 80 334 60 Q354 43 379 57 Q399 68 397 94
+                 Q383 87 371 74 Q354 86 332 82 L330 119 Q324 117 320 106Z"
+              fill="url(#hair)" stroke="#a47c9a" stroke-width="2"/>
+        <path d="M328 66 Q343 76 344 86 M382 63 Q391 79 385 97"
+              fill="none" stroke="#c49ab9" stroke-opacity=".55" stroke-width="3"/>
+        <path d="M188 112 Q194 108 199 112 M218 111 Q223 107 228 111
+                 M337 112 Q342 108 347 112 M367 111 Q372 107 377 111"
+              fill="none" stroke="#453549" stroke-width="2"/>
+        <circle cx="195" cy="114" r="2" fill="#332b3e"/>
+        <circle cx="222" cy="113" r="2" fill="#332b3e"/>
+        <circle cx="344" cy="114" r="2" fill="#332b3e"/>
+        <circle cx="371" cy="113" r="2" fill="#332b3e"/>
+        <path d="M208 126 Q214 130 220 126 M350 127 Q356 131 362 127"
+              fill="none" stroke="#a65f78" stroke-width="2"/>
+        <path d="M183 120 Q177 123 183 129 M383 120 Q390 123 383 130"
+              fill="none" stroke="#f3c5b7" stroke-width="4"/>
+    </g>
+    <g fill="#f3e7ff" opacity=".84">
+        <circle cx="116" cy="82" r="3"/><circle cx="439" cy="61" r="2.5"/>
+        <circle cx="282" cy="45" r="2"/><circle cx="91" cy="176" r="2"/>
+        <path d="M461 132v12m-6-6h12M111 250v10m-5-5h10"/>
+    </g>
+</svg>
+<main class="card">
+    <h1 id="title">For You</h1>
+    <div class="heart">♥</div>
+    <p id="message" aria-live="polite">A little something special is waiting for you.</p>
+    <button id="openButton">Open your card</button>
+    <div id="choices" class="choice-buttons" role="group" aria-label="Choose your answer" hidden>
+        <button id="yesButton" type="button">Yes 💜</button>
+        <button id="noButton" type="button">No</button>
+    </div>
+</main>
+<script>
+const greeting =
+    "Wishing you a day filled with happiness, laughter, and all the little things that make life beautiful. You deserve all the good things coming your way. Keep smiling, keep shining, and remember that you are truly special. Have a wonderful day!" +
+    "\n\nAnd always remember: you are loved, appreciated, and capable of amazing things.";
+
+const message = document.getElementById("message");
+const button = document.getElementById("openButton");
+const title = document.getElementById("title");
+const choices = document.getElementById("choices");
+const yesButton = document.getElementById("yesButton");
+const noButton = document.getElementById("noButton");
+const fireworksCanvas = document.getElementById("fireworks");
+const fireworksContext = fireworksCanvas.getContext("2d");
+let stage = 0;
+
+function sparkle() {
+    const star = document.createElement("span");
+    star.className = "sparkle";
+    star.textContent = ["✦", "♥", "✧"][Math.floor(Math.random() * 3)];
+    star.style.left = Math.random() * 100 + "vw";
+    star.style.color = ["#f5b5d7", "#f7d78b", "#d4b8ff"][
+        Math.floor(Math.random() * 3)
+    ];
+    star.style.fontSize = (16 + Math.random() * 20) + "px";
+    document.body.appendChild(star);
+    setTimeout(() => star.remove(), 2500);
+}
+
+function typeMessage(text, onComplete) {
+    button.disabled = true;
+    message.textContent = "";
+
+    let index = 0;
+    function typeNext() {
+        if (index < text.length) {
+            message.textContent += text[index++];
+            if (index % 10 === 0) sparkle();
+            setTimeout(typeNext, 24);
+        } else {
+            onComplete();
+        }
+    }
+    typeNext();
+}
+
+function startFireworks(duration, burstSize) {
+    const context = fireworksContext;
+    const canvas = fireworksCanvas;
+    const colors = [
+        "#9b5de5", "#c77dff", "#e0aaff", "#f4efff", "#c0c0d8",
+        "#ffd6e7", "#ffdfad"
+    ];
+    const rockets = [];
+    const particles = [];
+    const startTime = performance.now();
+    let nextLaunch = 0;
+    let previousFrame = startTime;
+
+    function resizeCanvas() {
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * ratio);
+        canvas.height = Math.round(window.innerHeight * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function burst(x, y) {
+        for (let i = 0; i < burstSize; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.2 + Math.random() * 4.4;
+            const life = 48 + Math.random() * 45;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life,
+                maxLife: life,
+                size: 2 + Math.random() * 3.5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                heart: Math.random() < 0.38
+            });
+        }
+    }
+
+    function drawParticle(particle) {
+        const alpha = Math.max(0, particle.life / particle.maxLife);
+        context.save();
+        context.translate(particle.x, particle.y);
+        context.rotate(particle.vx * 0.12);
+        context.globalAlpha = alpha;
+        context.fillStyle = particle.color;
+        context.shadowColor = particle.color;
+        context.shadowBlur = 12;
+        context.beginPath();
+        if (particle.heart) {
+            const size = particle.size;
+            context.moveTo(0, size * 0.35);
+            context.bezierCurveTo(-size * 1.5, -size * 0.5, -size * 0.65, -size * 1.25, 0, -size * 0.55);
+            context.bezierCurveTo(size * 0.65, -size * 1.25, size * 1.5, -size * 0.5, 0, size * 0.35);
+        } else {
+            context.moveTo(0, -particle.size * 1.6);
+            context.lineTo(particle.size * 0.45, -particle.size * 0.45);
+            context.lineTo(particle.size * 1.6, 0);
+            context.lineTo(particle.size * 0.45, particle.size * 0.45);
+            context.lineTo(0, particle.size * 1.6);
+            context.lineTo(-particle.size * 0.45, particle.size * 0.45);
+            context.lineTo(-particle.size * 1.6, 0);
+            context.lineTo(-particle.size * 0.45, -particle.size * 0.45);
+        }
+        context.closePath();
+        context.fill();
+        context.restore();
+    }
+
+    function animate(now) {
+        const elapsed = now - startTime;
+        const step = Math.min((now - previousFrame) / 16.67, 2);
+        previousFrame = now;
+        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        if (elapsed < duration && now >= nextLaunch) {
+            const x = window.innerWidth * (0.12 + Math.random() * 0.76);
+            const targetY = window.innerHeight * (0.12 + Math.random() * 0.4);
+            rockets.push({
+                x, y: window.innerHeight + 8, targetY,
+                speed: 5 + Math.random() * 2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            });
+            nextLaunch = now + 380 + Math.random() * 240;
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+            const rocket = rockets[i];
+            rocket.y -= rocket.speed * step;
+            context.beginPath();
+            context.moveTo(rocket.x, rocket.y + 20);
+            context.lineTo(rocket.x, rocket.y);
+            context.strokeStyle = rocket.color;
+            context.shadowColor = rocket.color;
+            context.shadowBlur = 14;
+            context.lineWidth = 2;
+            context.stroke();
+            if (rocket.y <= rocket.targetY) {
+                burst(rocket.x, rocket.targetY);
+                rockets.splice(i, 1);
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const particle = particles[i];
+            particle.x += particle.vx * step;
+            particle.y += particle.vy * step;
+            particle.vy += 0.035 * step;
+            particle.life -= step;
+            if (particle.life <= 0) {
+                particles.splice(i, 1);
+            } else {
+                drawParticle(particle);
+            }
+        }
+
+        if (elapsed < duration || rockets.length || particles.length) {
+            requestAnimationFrame(animate);
+        } else {
+            window.removeEventListener("resize", resizeCanvas);
+            document.body.classList.remove("celebrating");
+            context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+    }
+
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(window.innerWidth * ratio);
+    canvas.height = Math.round(window.innerHeight * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    document.body.classList.add("celebrating");
+    requestAnimationFrame(animate);
+    window.addEventListener("resize", resizeCanvas);
+}
+
+function playCelebrationSound() {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+        console.error("Web Audio is unavailable; the celebration sound could not be played.");
+        return;
+    }
+
+    const audio = new AudioContextConstructor();
+    audio.resume().then(() => {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const start = audio.currentTime;
+        const cheer = audio.createOscillator();
+        const cheerVolume = audio.createGain();
+        cheer.type = "triangle";
+        cheer.frequency.setValueAtTime(300, start);
+        cheer.frequency.exponentialRampToValueAtTime(620, start + 0.3);
+        cheer.frequency.exponentialRampToValueAtTime(480, start + 0.9);
+        cheerVolume.gain.setValueAtTime(0.0001, start);
+        cheerVolume.gain.exponentialRampToValueAtTime(0.045, start + 0.08);
+        cheerVolume.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+        cheer.connect(cheerVolume);
+        cheerVolume.connect(audio.destination);
+        cheer.start(start);
+        cheer.stop(start + 0.96);
+
+        notes.forEach((frequency, index) => {
+            const oscillator = audio.createOscillator();
+            const volume = audio.createGain();
+            const noteStart = start + index * 0.16;
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(frequency, noteStart);
+            volume.gain.setValueAtTime(0.0001, noteStart);
+            volume.gain.exponentialRampToValueAtTime(0.11, noteStart + 0.025);
+            volume.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.55);
+            oscillator.connect(volume);
+            volume.connect(audio.destination);
+            oscillator.start(noteStart);
+            oscillator.stop(noteStart + 0.56);
+        });
+        window.setTimeout(() => {
+            audio.close().catch(error => console.error("Could not close the celebration audio.", error));
+        }, 1800);
+    }).catch(error => {
+        console.error("Could not play the celebration sound.", error);
+        audio.close().catch(closeError => console.error("Could not close the celebration audio.", closeError));
+    });
+}
+
+function advanceCard() {
+    if (button.disabled) return;
+    if (stage === 0) {
+        stage = 1;
+        typeMessage(greeting, () => {
+            button.textContent = "Enjoy your greeting";
+            button.disabled = false;
+        });
+        return;
+    }
+
+    if (stage === 1) {
+        stage = 2;
+        document.body.classList.add("together");
+        title.textContent = "Together, always";
+        button.textContent = "Happy New Year ♥";
+        typeMessage(
+            "Let's be together in this new year, and I'll show you how much I love you.",
+            () => { button.disabled = false; }
+        );
+        return;
+    }
+
+    if (stage === 2) {
+        stage = 3;
+        button.textContent = "Love you, always ♥";
+        title.textContent = "One more thing...";
+        return;
+    }
+
+    if (stage === 3) {
+        stage = 4;
+        button.disabled = true;
+        title.textContent = "A little question";
+        typeMessage("mai tumse bohoot pyaar karta hu lolo baby", () => {
+            window.setTimeout(() => {
+                typeMessage(
+                    "mera ek swaal hai kya tum bhi mujhse utna hi pyaar karti ho",
+                    () => {
+                        button.hidden = true;
+                        choices.hidden = false;
+                        yesButton.focus();
+                    }
+                );
+            }, 900);
+        });
+    }
+}
+
+button.addEventListener("click", advanceCard);
+yesButton.addEventListener("click", () => {
+    if (stage !== 4) return;
+    stage = 5;
+    choices.hidden = true;
+    title.textContent = "You made my year!";
+    message.textContent = "Yay! Happy New Year, my love. I love you so much, Lolo baby! 💜";
+    document.body.classList.add("cozy");
+    playCelebrationSound();
+    startFireworks(10000, 82);
+});
+noButton.addEventListener("click", () => {
+    if (stage !== 4) return;
+    stage = 6;
+    choices.hidden = true;
+    title.textContent = "Thank you for telling me";
+    message.textContent = "Koi baat nahi. Tumhari feelings aur tumhara jawab mere liye important hain. 💜";
+});
+</script>
+</body>
+</html>
