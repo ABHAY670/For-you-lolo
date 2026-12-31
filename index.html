@@ -21,6 +21,20 @@
     body.cozy {
         background: radial-gradient(ellipse at top, #74506d, #251a35 72%);
     }
+    body::before {
+        content: "";
+        position: fixed;
+        z-index: 0;
+        inset: -18%;
+        pointer-events: none;
+        opacity: 0;
+        background:
+            radial-gradient(ellipse at 28% 42%, #b291ff24, transparent 38%),
+            radial-gradient(ellipse at 72% 68%, #ffb6d61c, transparent 34%);
+        filter: blur(28px);
+        transition: opacity 1.2s ease;
+    }
+    body.together::before { opacity: .9; animation: night-drift 18s ease-in-out infinite alternate; }
     .couple {
         position: fixed;
         z-index: 0;
@@ -39,6 +53,14 @@
         transform: translate(-50%, 0) scale(1);
     }
     body.celebrating .couple { opacity: .24; }
+    .couple-pose {
+        transform-box: view-box;
+        transform-origin: 50% 94%;
+    }
+    body.together .couple-pose { animation: couple-sway 7s ease-in-out infinite; }
+    body.together .night-stars { animation: star-twinkle 3.8s ease-in-out infinite alternate; }
+    .joined-hands { filter: url(#handShadow) drop-shadow(0 3px 4px #211528b8); }
+    body.together .joined-hands { animation: hand-glow 3.4s ease-in-out infinite; }
     #fireworks {
         position: fixed;
         inset: 0;
@@ -107,6 +129,15 @@
         background: #594b68;
     }
     .choice-buttons button:last-child:hover { background: #756181; }
+    .no-choice-wiggle { animation: no-choice-wiggle 380ms ease-in-out; }
+    .sound-toggle {
+        position: fixed;
+        z-index: 2;
+        top: 14px;
+        right: 14px;
+        padding: 10px 16px;
+        font-size: .9rem;
+    }
     [hidden] { display: none !important; }
     body.cozy .card {
         border-color: #ffe2cc70;
@@ -128,96 +159,181 @@
     @keyframes float-up {
         to { opacity: 0; transform: translateY(-100vh) rotate(35deg); }
     }
+    @keyframes no-choice-wiggle {
+        0%, 100% { transform: translate(0, 0); }
+        30% { transform: translate(7px, -5px); }
+        65% { transform: translate(-5px, 4px); }
+    }
+    @keyframes couple-sway {
+        0%, 100% { transform: translateY(0) rotate(-.25deg); }
+        50% { transform: translateY(-2px) rotate(.25deg); }
+    }
+    @keyframes night-drift {
+        from { transform: translate(-1.5%, -1%) scale(1); }
+        to { transform: translate(1.5%, 1%) scale(1.06); }
+    }
+    @keyframes star-twinkle {
+        from { opacity: .48; }
+        to { opacity: .96; }
+    }
+    @keyframes hand-glow {
+        0%, 100% { filter: url(#handShadow) drop-shadow(0 3px 4px #211528b8); }
+        50% { filter: url(#handShadow) drop-shadow(0 2px 8px #ffd6e899); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        body.together::before,
+        body.together .couple-pose,
+        body.together .night-stars,
+        body.together .joined-hands { animation: none; }
+    }
 </style>
 </head>
 <body>
 <canvas id="fireworks" aria-hidden="true"></canvas>
-<svg class="couple" viewBox="0 0 560 460" role="img" aria-label="A detailed illustration of a couple holding hands beneath the stars">
+<button id="soundToggle" class="sound-toggle" type="button" hidden>Mute fireworks</button>
+<svg class="couple" viewBox="0 0 560 500" role="img" aria-label="A couple sitting together outdoors, holding hands">
     <defs>
         <linearGradient id="skin" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#ffe0cf"/>
-            <stop offset="1" stop-color="#d99a91"/>
+            <stop offset="0" stop-color="#ffe8d9"/>
+            <stop offset=".55" stop-color="#eab8a8"/>
+            <stop offset="1" stop-color="#a96c78"/>
         </linearGradient>
-        <linearGradient id="dress" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#b58bd7"/>
-            <stop offset=".55" stop-color="#785b9d"/>
-            <stop offset="1" stop-color="#44365f"/>
+        <linearGradient id="sweater" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#d2a9e8"/>
+            <stop offset=".52" stop-color="#8869aa"/>
+            <stop offset="1" stop-color="#4f426f"/>
         </linearGradient>
-        <linearGradient id="coat" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#d6c7f3"/>
-            <stop offset=".5" stop-color="#8878b9"/>
-            <stop offset="1" stop-color="#514c79"/>
+        <linearGradient id="jacket" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#d7d1ed"/>
+            <stop offset=".5" stop-color="#8f8ab4"/>
+            <stop offset="1" stop-color="#4d526f"/>
+        </linearGradient>
+        <linearGradient id="denim" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#77708e"/>
+            <stop offset=".48" stop-color="#45445f"/>
+            <stop offset="1" stop-color="#292d46"/>
         </linearGradient>
         <linearGradient id="hair" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#573b52"/>
-            <stop offset="1" stop-color="#251f38"/>
+            <stop offset="0" stop-color="#765267"/>
+            <stop offset="1" stop-color="#211d31"/>
         </linearGradient>
+        <linearGradient id="stone" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#81758e"/>
+            <stop offset="1" stop-color="#343148"/>
+        </linearGradient>
+        <filter id="handShadow" x="-40%" y="-40%" width="180%" height="190%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#161323" flood-opacity=".72"/>
+        </filter>
+        <filter id="figureShadow" x="-25%" y="-25%" width="150%" height="160%">
+            <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#100e20" flood-opacity=".35"/>
+        </filter>
     </defs>
-    <path d="M44 434 Q280 408 516 434" fill="none" stroke="#f1d7ff" stroke-opacity=".38" stroke-width="3"/>
-    <ellipse cx="208" cy="430" rx="72" ry="12" fill="#b68ed9" opacity=".18"/>
-    <ellipse cx="356" cy="430" rx="72" ry="12" fill="#b68ed9" opacity=".18"/>
-    <g stroke-linecap="round" stroke-linejoin="round">
-        <path d="M165 395 Q167 353 176 326 L224 326 Q238 367 239 411 L235 431 L198 431 L194 372 L188 431 L157 431Z"
-              fill="#493956" stroke="#30283f" stroke-width="3"/>
-        <path d="M320 395 Q320 354 331 326 L382 326 Q394 369 400 411 L395 431 L363 431 L355 372 L350 431 L318 431Z"
-              fill="#3c3b5d" stroke="#2b2944" stroke-width="3"/>
-        <path d="M177 158 Q196 144 218 151 Q240 159 248 185 L267 246 Q256 276 251 330
-                 Q214 350 164 329 Q169 278 158 235 Q158 188 177 158Z"
-              fill="url(#dress)" stroke="#d7b8f1" stroke-opacity=".6" stroke-width="2"/>
-        <path d="M176 170 Q157 190 153 226 L161 284 Q164 294 175 289 L185 281 L180 240 L197 203Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M221 166 Q242 180 251 211 L267 260 Q273 276 284 287 L274 301
-                 Q257 298 247 278 L224 239 L208 204Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M183 178 Q199 190 216 181 M177 217 Q191 229 207 220 M171 277 Q198 297 248 287"
-              fill="none" stroke="#e5c4fb" stroke-opacity=".7" stroke-width="3"/>
-        <path d="M327 157 Q348 143 373 153 L393 178 L408 231 Q396 264 399 329
-                 Q356 350 311 329 Q318 273 300 237 Q304 187 327 157Z"
-              fill="url(#coat)" stroke="#e1d5ff" stroke-opacity=".7" stroke-width="2"/>
-        <path d="M329 169 Q310 184 304 216 L290 259 Q286 275 276 286 L286 301
-                 Q303 298 312 278 L335 237 L350 204Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M374 168 Q394 184 403 219 L406 277 Q404 291 393 291 L381 282 L382 238 L364 202Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M338 172 L356 199 L373 171 M324 215 Q348 228 378 216 M315 286 Q354 299 398 284"
-              fill="none" stroke="#eee5ff" stroke-opacity=".72" stroke-width="3"/>
-        <path d="M267 281 Q273 274 280 280 L287 288 Q294 279 300 285
-                 Q305 292 297 300 L285 311 Q280 315 275 310 L264 299 Q258 291 267 281Z"
-              fill="url(#skin)" stroke="#f5d6d2" stroke-width="2"/>
-        <path d="M269 291 Q280 298 294 291 M278 298 L279 308 M285 298 L287 306"
-              fill="none" stroke="#b77e83" stroke-width="1.5"/>
-        <path d="M174 122 Q171 94 185 76 Q199 58 222 69 Q242 79 238 108
-                 L233 133 Q228 151 210 154 Q188 151 180 136Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M174 116 Q162 91 178 65 Q192 45 222 54 Q246 62 248 91
-                 Q231 83 221 72 Q210 91 190 95 L186 132 Q178 131 174 116Z"
-              fill="url(#hair)" stroke="#a47c9a" stroke-width="2"/>
-        <path d="M178 108 Q170 145 185 160 M189 65 Q194 86 184 103 M229 69 Q239 93 231 112"
-              fill="none" stroke="#c49ab9" stroke-opacity=".55" stroke-width="3"/>
-        <path d="M322 123 Q319 93 335 74 Q350 59 374 69 Q393 79 391 108
-                 L386 132 Q381 150 361 154 Q340 151 329 137Z"
-              fill="url(#skin)" stroke="#bd8f96" stroke-width="2"/>
-        <path d="M320 106 Q314 80 334 60 Q354 43 379 57 Q399 68 397 94
-                 Q383 87 371 74 Q354 86 332 82 L330 119 Q324 117 320 106Z"
-              fill="url(#hair)" stroke="#a47c9a" stroke-width="2"/>
-        <path d="M328 66 Q343 76 344 86 M382 63 Q391 79 385 97"
-              fill="none" stroke="#c49ab9" stroke-opacity=".55" stroke-width="3"/>
-        <path d="M188 112 Q194 108 199 112 M218 111 Q223 107 228 111
-                 M337 112 Q342 108 347 112 M367 111 Q372 107 377 111"
-              fill="none" stroke="#453549" stroke-width="2"/>
-        <circle cx="195" cy="114" r="2" fill="#332b3e"/>
-        <circle cx="222" cy="113" r="2" fill="#332b3e"/>
-        <circle cx="344" cy="114" r="2" fill="#332b3e"/>
-        <circle cx="371" cy="113" r="2" fill="#332b3e"/>
-        <path d="M208 126 Q214 130 220 126 M350 127 Q356 131 362 127"
-              fill="none" stroke="#a65f78" stroke-width="2"/>
-        <path d="M183 120 Q177 123 183 129 M383 120 Q390 123 383 130"
-              fill="none" stroke="#f3c5b7" stroke-width="4"/>
+    <g class="night-stars" fill="#f3e7ff" opacity=".84">
+        <circle cx="83" cy="72" r="2.5"/><circle cx="473" cy="57" r="3"/>
+        <circle cx="282" cy="42" r="2"/><circle cx="124" cy="153" r="2"/>
+        <path d="M436 118v12m-6-6h12M91 223v9m-4.5-4.5h9"/>
     </g>
-    <g fill="#f3e7ff" opacity=".84">
-        <circle cx="116" cy="82" r="3"/><circle cx="439" cy="61" r="2.5"/>
-        <circle cx="282" cy="45" r="2"/><circle cx="91" cy="176" r="2"/>
-        <path d="M461 132v12m-6-6h12M111 250v10m-5-5h10"/>
+    <g class="couple-pose" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 363 Q64 320 128 345 T258 339 T390 344 T560 329 L560 448 L0 448Z"
+              fill="#344153" opacity=".62"/>
+        <path d="M0 392 Q76 357 153 376 T310 371 T560 378"
+              fill="none" stroke="#a2c2b5" stroke-opacity=".18" stroke-width="4"/>
+        <g fill="#546d68" opacity=".48">
+            <path d="M0 370 Q19 337 14 309 Q37 330 31 357 Q47 335 64 324 Q59 356 78 377Z"/>
+            <path d="M560 370 Q541 337 546 309 Q523 330 529 357 Q513 335 496 324 Q501 356 482 377Z"/>
+        </g>
+        <path d="M26 424 Q142 390 280 413 Q418 390 534 424 L516 467 Q280 493 44 467Z"
+              fill="url(#stone)" stroke="#b9a5d2" stroke-opacity=".5" stroke-width="3"/>
+        <path d="M55 437 Q180 413 280 432 Q400 411 505 437"
+              fill="none" stroke="#dec8eb" stroke-opacity=".35" stroke-width="4"/>
+        <ellipse cx="195" cy="425" rx="108" ry="20" fill="#171426" opacity=".42"/>
+        <ellipse cx="372" cy="425" rx="108" ry="20" fill="#171426" opacity=".42"/>
+
+        <g filter="url(#figureShadow)">
+            <path d="M165 284 Q137 305 111 341 L82 380 Q77 391 89 401
+                     L129 419 Q144 405 159 382 L210 348 L250 323Z"
+                  fill="url(#denim)" stroke="#28273e" stroke-width="3"/>
+            <path d="M396 284 Q425 306 450 341 L478 380 Q483 391 471 401
+                     L431 419 Q416 405 401 382 L350 348 L310 323Z"
+                  fill="url(#denim)" stroke="#28273e" stroke-width="3"/>
+            <path d="M115 365 Q133 379 151 385 M105 382 Q124 394 140 399
+                     M445 365 Q427 379 409 385 M455 382 Q436 394 420 399"
+                  fill="none" stroke="#b9b2d0" stroke-opacity=".42" stroke-width="2"/>
+            <path d="M88 388 Q72 394 67 407 L72 418 Q93 429 128 425 L142 411 L125 398Z"
+                  fill="#d9d5e5" stroke="#817d9b" stroke-width="3"/>
+            <path d="M472 388 Q488 394 493 407 L488 418 Q467 429 432 425 L418 411 L435 398Z"
+                  fill="#d9d5e5" stroke="#817d9b" stroke-width="3"/>
+            <path d="M72 414 Q101 421 133 414 M488 414 Q459 421 427 414"
+                  fill="none" stroke="#faf2f4" stroke-opacity=".82" stroke-width="3"/>
+
+            <path d="M164 151 Q193 129 226 137 Q256 143 273 180 L286 295
+                     Q251 330 176 322 Q151 282 143 226 Q143 178 164 151Z"
+                  fill="url(#sweater)" stroke="#d9b9ee" stroke-opacity=".58" stroke-width="2.5"/>
+            <path d="M302 146 Q334 129 369 141 Q402 155 413 195 L408 285
+                     Q390 319 319 323 Q292 290 280 226 Q280 177 302 146Z"
+                  fill="url(#jacket)" stroke="#e2dcf5" stroke-opacity=".58" stroke-width="2.5"/>
+            <path d="M176 174 Q196 185 217 176 M163 216 Q187 229 210 218
+                     M169 272 Q204 287 245 276"
+                  fill="none" stroke="#ead7f5" stroke-opacity=".42" stroke-width="3"/>
+            <path d="M322 171 Q347 184 376 170 M300 216 Q335 230 381 215
+                     M307 275 Q346 287 399 270"
+                  fill="none" stroke="#f3efff" stroke-opacity=".42" stroke-width="3"/>
+            <path d="M265 153 L280 186 L296 152 M280 187 L279 229"
+                  fill="none" stroke="#f4e9fa" stroke-opacity=".6" stroke-width="2.5"/>
+
+            <path d="M176 115 Q168 89 181 66 Q199 42 225 55 Q248 67 242 99
+                     L233 124 Q222 143 199 139 Q181 135 176 115Z"
+                  fill="url(#skin)" stroke="#9e6875" stroke-width="2"/>
+            <path d="M170 112 Q157 86 175 57 Q194 34 225 45 Q249 55 252 83
+                     Q234 74 221 59 Q212 82 186 91 L187 128 Q175 128 170 112Z"
+                  fill="url(#hair)" stroke="#a887a6" stroke-width="2"/>
+            <path d="M180 64 Q198 80 184 106 M232 54 Q246 76 235 99"
+                  fill="none" stroke="#d6adc9" stroke-opacity=".46" stroke-width="3"/>
+            <path d="M319 115 Q312 88 328 66 Q346 44 373 55 Q396 66 391 99
+                     L382 126 Q370 144 347 139 Q326 135 319 115Z"
+                  fill="url(#skin)" stroke="#9e6875" stroke-width="2"/>
+            <path d="M314 105 Q306 79 326 54 Q347 32 378 45 Q401 56 402 84
+                     Q384 75 372 59 Q361 82 332 91 L331 128 Q318 125 314 105Z"
+                  fill="url(#hair)" stroke="#a887a6" stroke-width="2"/>
+            <path d="M330 55 Q348 70 336 96 M385 52 Q397 73 386 99"
+                  fill="none" stroke="#d6adc9" stroke-opacity=".46" stroke-width="3"/>
+            <path d="M195 111 Q201 115 207 111 M356 111 Q362 115 368 111"
+                  fill="none" stroke="#493448" stroke-width="2"/>
+            <circle cx="201" cy="114" r="2.2" fill="#33283b"/>
+            <circle cx="362" cy="114" r="2.2" fill="#33283b"/>
+
+            <path d="M235 160 Q251 171 266 199 L285 239 Q292 251 304 259
+                     L295 277 Q278 273 270 257 L248 224 L226 192Z"
+                  fill="url(#skin)" stroke="#a96c78" stroke-width="2"/>
+            <path d="M326 159 Q309 174 300 199 L286 239 Q281 251 268 260
+                     L278 278 Q295 272 302 257 L319 222 L342 190Z"
+                  fill="url(#skin)" stroke="#a96c78" stroke-width="2"/>
+            <path d="M246 175 Q258 194 268 217 M316 176 Q306 195 299 218"
+                  fill="none" stroke="#fff0e8" stroke-opacity=".55" stroke-width="3"/>
+
+            <g class="joined-hands" filter="url(#handShadow)">
+                <path d="M264 252 Q266 243 275 243 Q282 243 288 250 L303 264
+                         Q309 270 303 277 L291 291 Q285 297 278 291 L267 280 Q259 272 264 252Z"
+                      fill="url(#skin)" stroke="#915d6b" stroke-width="2"/>
+                <path d="M294 250 Q301 241 309 246 L321 256 Q328 262 322 270
+                         L311 284 Q305 290 298 284 L286 273 Q280 267 285 259Z"
+                      fill="url(#skin)" stroke="#915d6b" stroke-width="2"/>
+                <path d="M267 252 Q273 247 278 252 L296 268 Q301 273 297 278
+                         Q293 283 288 279 L270 264"
+                      fill="none" stroke="#ffe0d1" stroke-width="5"/>
+                <path d="M291 256 Q298 251 303 256 L314 265 Q318 269 314 273
+                         Q310 277 306 273 L294 264"
+                      fill="none" stroke="#b77780" stroke-width="3"/>
+                <path d="M269 270 Q276 277 282 281 M276 263 Q283 270 289 274
+                         M300 268 Q306 273 311 276 M292 278 L287 285"
+                      fill="none" stroke="#8d5868" stroke-opacity=".75" stroke-width="1.7"/>
+                <path d="M270 251 Q273 247 277 251 M279 254 Q282 250 286 254
+                         M302 249 Q306 246 309 251 M311 255 Q315 252 318 257"
+                      fill="none" stroke="#fff3eb" stroke-opacity=".9" stroke-width="1.8"/>
+                <path d="M282 284 Q286 288 289 289 M307 280 L303 285"
+                      fill="none" stroke="#774b5d" stroke-opacity=".65" stroke-width="1.5"/>
+            </g>
+        </g>
     </g>
 </svg>
 <main class="card">
@@ -227,12 +343,12 @@
     <button id="openButton">Open your card</button>
     <div id="choices" class="choice-buttons" role="group" aria-label="Choose your answer" hidden>
         <button id="yesButton" type="button">Yes 💜</button>
-        <button id="noButton" type="button">No</button>
+        <button id="noButton" type="button">No 😢</button>
     </div>
 </main>
 <script>
 const greeting =
-    "Wishing you a day filled with happiness, laughter, and all the little things that make life beautiful. You deserve all the good things coming your way. Keep smiling, keep shining, and remember that you are truly special. Have a wonderful day!" +
+    "Wishing you a year filled with happiness, laughter, and all the little things that make life beautiful. You deserve all the good things coming your way. Keep smiling, keep shining, and remember that you are truly special. Have a wonderful day!" +
     "\n\nAnd always remember: you are loved, appreciated, and capable of amazing things.";
 
 const message = document.getElementById("message");
@@ -241,9 +357,14 @@ const title = document.getElementById("title");
 const choices = document.getElementById("choices");
 const yesButton = document.getElementById("yesButton");
 const noButton = document.getElementById("noButton");
+const soundToggle = document.getElementById("soundToggle");
 const fireworksCanvas = document.getElementById("fireworks");
 const fireworksContext = fireworksCanvas.getContext("2d");
+let fireworksAudio = null;
+let fireworksMuted = false;
 let stage = 0;
+let questionTimer = null;
+let waitingForQuestionTap = false;
 
 function sparkle() {
     const star = document.createElement("span");
@@ -275,7 +396,33 @@ function typeMessage(text, onComplete) {
     typeNext();
 }
 
-function startFireworks(duration, burstSize) {
+function showQuestion() {
+    if (!waitingForQuestionTap) return;
+    waitingForQuestionTap = false;
+    if (questionTimer !== null) {
+        window.clearTimeout(questionTimer);
+        questionTimer = null;
+    }
+    document.removeEventListener("click", showQuestion);
+    typeMessage(
+        "Mera ek swaal hai kya tum bhi mujhse utna hi pyaar karti ho ?",
+        () => {
+            button.hidden = true;
+            choices.hidden = false;
+            yesButton.focus();
+        }
+    );
+}
+
+function waitToShowQuestion() {
+    button.textContent = "Tap anywhere or wait 5 seconds";
+    button.disabled = false;
+    waitingForQuestionTap = true;
+    document.addEventListener("click", showQuestion);
+    questionTimer = window.setTimeout(showQuestion, 5000);
+}
+
+function startFireworks(burstSize) {
     const context = fireworksContext;
     const canvas = fireworksCanvas;
     const colors = [
@@ -284,9 +431,8 @@ function startFireworks(duration, burstSize) {
     ];
     const rockets = [];
     const particles = [];
-    const startTime = performance.now();
     let nextLaunch = 0;
-    let previousFrame = startTime;
+    let previousFrame = performance.now();
 
     function resizeCanvas() {
         const ratio = window.devicePixelRatio || 1;
@@ -344,19 +490,20 @@ function startFireworks(duration, burstSize) {
     }
 
     function animate(now) {
-        const elapsed = now - startTime;
         const step = Math.min((now - previousFrame) / 16.67, 2);
         previousFrame = now;
         context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        if (elapsed < duration && now >= nextLaunch) {
+        if (now >= nextLaunch) {
             const x = window.innerWidth * (0.12 + Math.random() * 0.76);
             const targetY = window.innerHeight * (0.12 + Math.random() * 0.4);
+            const speed = 5 + Math.random() * 2;
+            const flightDuration = (window.innerHeight - targetY) / speed / 60;
             rockets.push({
-                x, y: window.innerHeight + 8, targetY,
-                speed: 5 + Math.random() * 2,
+                x, y: window.innerHeight + 8, targetY, speed,
                 color: colors[Math.floor(Math.random() * colors.length)]
             });
+            if (fireworksAudio) fireworksAudio.launch(flightDuration);
             nextLaunch = now + 380 + Math.random() * 240;
         }
 
@@ -372,6 +519,7 @@ function startFireworks(duration, burstSize) {
             context.lineWidth = 2;
             context.stroke();
             if (rocket.y <= rocket.targetY) {
+                if (fireworksAudio) fireworksAudio.burst();
                 burst(rocket.x, rocket.targetY);
                 rockets.splice(i, 1);
             }
@@ -390,13 +538,7 @@ function startFireworks(duration, burstSize) {
             }
         }
 
-        if (elapsed < duration || rockets.length || particles.length) {
-            requestAnimationFrame(animate);
-        } else {
-            window.removeEventListener("resize", resizeCanvas);
-            document.body.classList.remove("celebrating");
-            context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        }
+        requestAnimationFrame(animate);
     }
 
     const ratio = window.devicePixelRatio || 1;
@@ -408,52 +550,165 @@ function startFireworks(duration, burstSize) {
     window.addEventListener("resize", resizeCanvas);
 }
 
-function playCelebrationSound() {
+function createFireworksAudio() {
     const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextConstructor) {
-        console.error("Web Audio is unavailable; the celebration sound could not be played.");
-        return;
+        console.error("Web Audio is unavailable; fireworks will play silently.");
+        return null;
     }
 
     const audio = new AudioContextConstructor();
-    audio.resume().then(() => {
+    const compressor = audio.createDynamicsCompressor();
+    const master = audio.createGain();
+    compressor.threshold.value = -18;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 6;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.22;
+    master.gain.value = 0.28;
+    master.connect(compressor);
+    compressor.connect(audio.destination);
+
+    const noiseBuffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const samples = noiseBuffer.getChannelData(0);
+    let smoothNoise = 0;
+    for (let i = 0; i < samples.length; i++) {
+        const whiteNoise = Math.random() * 2 - 1;
+        smoothNoise = smoothNoise * 0.72 + whiteNoise * 0.28;
+        samples[i] = whiteNoise * 0.55 + smoothNoise * 0.45;
+    }
+    let audioReady = false;
+    let audioUnavailable = false;
+    const pendingSounds = [];
+
+    function noise(duration, filterType, lowFrequency, highFrequency, peak, delay) {
+        const source = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        const envelope = audio.createGain();
+        const start = audio.currentTime + (delay || 0);
+        const end = start + duration;
+
+        source.buffer = noiseBuffer;
+        source.loop = true;
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(lowFrequency, start);
+        if (highFrequency !== lowFrequency) {
+            filter.frequency.exponentialRampToValueAtTime(highFrequency, end);
+        }
+        filter.Q.value = 0.8;
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(peak, start + Math.min(0.018, duration / 3));
+        envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+        source.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(master);
+        source.addEventListener("ended", () => {
+            source.disconnect();
+            filter.disconnect();
+            envelope.disconnect();
+        }, { once: true });
+        source.start(start);
+        source.stop(end + 0.02);
+    }
+
+    function launch(flightDuration) {
+        if (audioUnavailable) return;
+        if (!audioReady) {
+            pendingSounds.push(() => launch(flightDuration));
+            return;
+        }
+        const duration = Math.max(0.65, Math.min(flightDuration, 2.2));
+        const oscillator = audio.createOscillator();
+        const tone = audio.createGain();
+        const start = audio.currentTime;
+        const peakTime = start + duration * 0.78;
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(420 + Math.random() * 100, start);
+        oscillator.frequency.exponentialRampToValueAtTime(1700 + Math.random() * 500, peakTime);
+        oscillator.frequency.exponentialRampToValueAtTime(950, start + duration);
+        tone.gain.setValueAtTime(0.0001, start);
+        tone.gain.exponentialRampToValueAtTime(0.075, start + 0.08);
+        tone.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(tone);
+        tone.connect(master);
+        oscillator.addEventListener("ended", () => {
+            oscillator.disconnect();
+            tone.disconnect();
+        }, { once: true });
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.02);
+        noise(duration, "bandpass", 700, 2600, 0.055, 0);
+    }
+
+    function burst() {
+        if (audioUnavailable) return;
+        if (!audioReady) {
+            pendingSounds.push(burst);
+            return;
+        }
+        noise(0.72, "lowpass", 190, 90, 0.42, 0);
+        noise(0.2, "highpass", 1500, 6500, 0.52, 0);
+        noise(0.48, "bandpass", 2400, 4200, 0.2, 0.025);
+        for (let i = 0; i < 7; i++) {
+            noise(
+                0.035 + Math.random() * 0.055,
+                "highpass",
+                2500 + Math.random() * 2200,
+                6500,
+                0.12 + Math.random() * 0.1,
+                0.08 + Math.random() * 0.72
+            );
+        }
+    }
+
+    function playChime() {
         const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
         const start = audio.currentTime;
-        const cheer = audio.createOscillator();
-        const cheerVolume = audio.createGain();
-        cheer.type = "triangle";
-        cheer.frequency.setValueAtTime(300, start);
-        cheer.frequency.exponentialRampToValueAtTime(620, start + 0.3);
-        cheer.frequency.exponentialRampToValueAtTime(480, start + 0.9);
-        cheerVolume.gain.setValueAtTime(0.0001, start);
-        cheerVolume.gain.exponentialRampToValueAtTime(0.045, start + 0.08);
-        cheerVolume.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
-        cheer.connect(cheerVolume);
-        cheerVolume.connect(audio.destination);
-        cheer.start(start);
-        cheer.stop(start + 0.96);
-
         notes.forEach((frequency, index) => {
             const oscillator = audio.createOscillator();
-            const volume = audio.createGain();
+            const envelope = audio.createGain();
             const noteStart = start + index * 0.16;
             oscillator.type = "sine";
             oscillator.frequency.setValueAtTime(frequency, noteStart);
-            volume.gain.setValueAtTime(0.0001, noteStart);
-            volume.gain.exponentialRampToValueAtTime(0.11, noteStart + 0.025);
-            volume.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.55);
-            oscillator.connect(volume);
-            volume.connect(audio.destination);
+            envelope.gain.setValueAtTime(0.0001, noteStart);
+            envelope.gain.exponentialRampToValueAtTime(0.1, noteStart + 0.025);
+            envelope.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.55);
+            oscillator.connect(envelope);
+            envelope.connect(master);
+            oscillator.addEventListener("ended", () => {
+                oscillator.disconnect();
+                envelope.disconnect();
+            }, { once: true });
             oscillator.start(noteStart);
             oscillator.stop(noteStart + 0.56);
         });
-        window.setTimeout(() => {
-            audio.close().catch(error => console.error("Could not close the celebration audio.", error));
-        }, 1800);
+    }
+
+    audio.resume().then(() => {
+        audioReady = true;
+        playChime();
+        while (pendingSounds.length) pendingSounds.shift()();
     }).catch(error => {
-        console.error("Could not play the celebration sound.", error);
-        audio.close().catch(closeError => console.error("Could not close the celebration audio.", closeError));
+        console.error("Could not start the fireworks audio.", error);
+        audioUnavailable = true;
+        pendingSounds.length = 0;
+        if (fireworksAudio) soundToggle.hidden = true;
+        audio.close().catch(closeError => console.error("Could not close the fireworks audio.", closeError));
     });
+
+    return {
+        launch,
+        burst,
+        setMuted(muted) {
+            master.gain.setTargetAtTime(muted ? 0 : 0.28, audio.currentTime, 0.04);
+        },
+        close() {
+            if (audio.state !== "closed") {
+                audio.close().catch(error => console.error("Could not close the fireworks audio.", error));
+            }
+        }
+    };
 }
 
 function advanceCard() {
@@ -491,16 +746,7 @@ function advanceCard() {
         button.disabled = true;
         title.textContent = "A little question";
         typeMessage("mai tumse bohoot pyaar karta hu lolo baby", () => {
-            window.setTimeout(() => {
-                typeMessage(
-                    "mera ek swaal hai kya tum bhi mujhse utna hi pyaar karti ho",
-                    () => {
-                        button.hidden = true;
-                        choices.hidden = false;
-                        yesButton.focus();
-                    }
-                );
-            }, 900);
+            waitToShowQuestion();
         });
     }
 }
@@ -511,17 +757,55 @@ yesButton.addEventListener("click", () => {
     stage = 5;
     choices.hidden = true;
     title.textContent = "You made my year!";
-    message.textContent = "Yay! Happy New Year, my love. I love you so much, Lolo baby! 💜";
+    message.textContent = "Yay! Happy New Year, my love. I love you sooooooooooooo much, Lolo baby! 💜";
     document.body.classList.add("cozy");
-    playCelebrationSound();
-    startFireworks(10000, 82);
+    fireworksMuted = false;
+    soundToggle.textContent = "Mute fireworks";
+    fireworksAudio = createFireworksAudio();
+    soundToggle.hidden = !fireworksAudio;
+    startFireworks(82);
 });
+
+soundToggle.addEventListener("click", () => {
+    if (!fireworksAudio) return;
+    fireworksMuted = !fireworksMuted;
+    fireworksAudio.setMuted(fireworksMuted);
+    soundToggle.textContent = fireworksMuted ? "Unmute fireworks" : "Mute fireworks";
+    soundToggle.setAttribute("aria-pressed", String(fireworksMuted));
+});
+
+window.addEventListener("pagehide", () => {
+    if (fireworksAudio) fireworksAudio.close();
+});
+
+function resetCard() {
+    if (questionTimer !== null) {
+        window.clearTimeout(questionTimer);
+        questionTimer = null;
+    }
+    waitingForQuestionTap = false;
+    document.removeEventListener("click", showQuestion);
+    stage = 0;
+    choices.hidden = true;
+    document.body.classList.remove("together", "cozy", "celebrating");
+    title.textContent = "For You";
+    message.textContent = "A little something special is waiting for you.";
+    button.textContent = "Open your card";
+    button.disabled = false;
+    button.hidden = false;
+    yesButton.disabled = false;
+    noButton.disabled = false;
+    noButton.classList.remove("no-choice-wiggle");
+    button.focus();
+}
+
 noButton.addEventListener("click", () => {
     if (stage !== 4) return;
-    stage = 6;
-    choices.hidden = true;
-    title.textContent = "Thank you for telling me";
-    message.textContent = "Koi baat nahi. Tumhari feelings aur tumhara jawab mere liye important hain. 💜";
+    stage = 0;
+    yesButton.disabled = true;
+    noButton.disabled = true;
+    noButton.classList.add("no-choice-wiggle");
+    window.setTimeout(resetCard, 380);
 });
 </script>
 </body>
